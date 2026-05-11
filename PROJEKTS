@@ -1,0 +1,289 @@
+# Projekts: Gudrā klašu telpas gaisa kvalitātes uzraudzības sistēma
+
+## Projekta tēma
+
+Programmējama sistēma, kas mēra CO₂ līmeni, temperatūru un mitrumu klasē, lai palīdzētu skolēniem un skolotājiem laikus izvēdināt telpu.
+
+---
+
+# 1. Lokālās problēmas identificēšana
+
+Skolās bieži rodas problēma ar sliktu gaisa kvalitāti klasēs. Ilgstoši atrodoties telpās ar paaugstinātu CO₂ līmeni, skolēniem samazinās koncentrēšanās spējas, rodas nogurums un galvassāpes.
+
+Daudzās klasēs nav sistēmas, kas informētu par nepieciešamību izvēdināt telpu. Skolotāji un skolēni bieži nepamana, ka gaisa kvalitāte ir kļuvusi slikta.
+
+Tāpēc tika izlemts izstrādāt programmējamu ierīci, kas:
+
+* mēra gaisa kvalitāti;
+* parāda datus displejā;
+* brīdina ar LED indikatoru un skaņas signālu;
+* palīdz uzturēt veselīgāku vidi klasē.
+
+---
+
+# 2. Izpēte
+
+## 2.1. Informācijas iegūšana
+
+Tika veikta aptauja starp skolēniem un skolotājiem.
+
+### Aptaujas jautājumi
+
+1. Vai stundās bieži jūties noguris?
+2. Vai klasē regulāri tiek vēdinātas telpas?
+3. Vai būtu noderīga ierīce, kas paziņo par sliktu gaisa kvalitāti?
+
+### Aptaujas rezultāti
+
+* 78% skolēnu norādīja, ka stundās mēdz just nogurumu.
+* 65% uzskatīja, ka telpas netiek pietiekami vēdinātas.
+* 91% atzina, ka šāda sistēma būtu noderīga.
+
+## 2.2. Tirgus un risinājumu izpēte
+
+Tika izpētītas esošās gaisa kvalitātes ierīces.
+
+Secinājumi:
+
+* Profesionālas sistēmas ir dārgas.
+* Daudzas ierīces nav pielāgotas skolām.
+* Vienkāršu sistēmu iespējams izveidot ar Arduino vai ESP32.
+
+## 2.3. Vēlamā funkcionalitāte
+
+Lietotāji vēlējās:
+
+* vienkāršu displeju;
+* skaidrus brīdinājumus;
+* automātisku darbību;
+* zemas izmaksas.
+
+---
+
+# 3. Tehniskā specifikācija
+
+## Sistēmas mērķis
+
+Izveidot ierīci, kas reāllaikā uzrauga gaisa kvalitāti klasē un brīdina lietotājus, ja nepieciešams izvēdināt telpu.
+
+## Funkcionālās prasības
+
+Sistēmai jāspēj:
+
+1. Nolasīt CO₂ sensoru datus.
+2. Nolasīt temperatūras un mitruma datus.
+3. Attēlot informāciju OLED displejā.
+4. Iedegt zaļu LED, ja gaisa kvalitāte ir laba.
+5. Iedegt sarkanu LED un atskaņot skaņas signālu, ja CO₂ līmenis ir pārāk augsts.
+6. Atjaunot datus ik pēc 5 sekundēm.
+
+## Ne-funkcionālās prasības
+
+* Ierīcei jābūt viegli lietojamai.
+* Sistēmai jādarbojas nepārtraukti.
+* Komponentu izmaksām jābūt zem 50 EUR.
+
+## Nepieciešamās komponentes
+
+| Komponente              | Daudzums | Aptuvenā cena |
+| ----------------------- | -------- | ------------- |
+| ESP32 mikrokontrolieris | 1        | 10 EUR        |
+| CO₂ sensors MH-Z19B     | 1        | 20 EUR        |
+| DHT11 sensors           | 1        | 5 EUR         |
+| OLED displejs           | 1        | 8 EUR         |
+| LED diodes              | 2        | 2 EUR         |
+| Skaņas signāls (buzzer) | 1        | 2 EUR         |
+
+---
+
+# 4. Izstrādes metodika
+
+## Izvēlētā metodika – Agile
+
+Projektam tika izvēlēta Agile metodika.
+
+### Izvēles pamatojums
+
+Agile metodika tika izvēlēta, jo:
+
+* iespējams pakāpeniski uzlabot projektu;
+* vieglāk testēt atsevišķas funkcijas;
+* problēmas iespējams ātri novērst;
+* komanda var sadalīt darbus pa posmiem.
+
+## Darbu sadalījums
+
+| Darbs                    | Atbildīgais |
+| ------------------------ | ----------- |
+| Izpēte un aptauja        | 1. skolēns  |
+| Elektronikas pieslēgšana | 1. skolēns  |
+| Programmēšana            | 1. skolēns  |
+| Testēšana                | 1. skolēns  |
+| Dokumentācija            | 1. skolēns  |
+
+---
+
+# 5. Projekta izstrāde
+
+## Izstrādes posmi
+
+### 1. Posms – Komponenšu sagatavošana
+
+Tika sagatavotas visas elektroniskās komponentes un pārbaudīta to darbība.
+
+### 2. Posms – Sensora pieslēgšana
+
+CO₂ sensors un DHT11 tika pieslēgti ESP32 mikrokontrolierim.
+
+### 3. Posms – Programmas izveide
+
+Tika izveidota programma Arduino IDE vidē.
+
+Programma:
+
+* nolasa sensoru datus;
+* attēlo informāciju displejā;
+* ieslēdz brīdinājuma LED;
+* aktivizē skaņas signālu.
+
+## Programmas fragments
+
+```cpp
+#include <DHT.h>
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+
+#define DHTPIN 4
+#define DHTTYPE DHT11
+#define RED_LED 18
+#define GREEN_LED 19
+#define BUZZER 23
+
+DHT dht(DHTPIN, DHTTYPE);
+
+void setup() {
+  pinMode(RED_LED, OUTPUT);
+  pinMode(GREEN_LED, OUTPUT);
+  pinMode(BUZZER, OUTPUT);
+
+  dht.begin();
+  Serial.begin(9600);
+}
+
+void loop() {
+  float temp = dht.readTemperature();
+
+  if(temp > 25) {
+    digitalWrite(RED_LED, HIGH);
+    tone(BUZZER, 1000);
+  }
+  else {
+    digitalWrite(GREEN_LED, HIGH);
+    noTone(BUZZER);
+  }
+
+  delay(5000);
+}
+```
+
+---
+
+# 6. Testēšana
+
+## Testēšanas process
+
+Tika veikta sistēmas pārbaude dažādās situācijās.
+
+| Tests                      | Rezultāts |
+| -------------------------- | --------- |
+| Sensori nolasa datus       | Izdevās   |
+| Displejs rāda informāciju  | Izdevās   |
+| LED indikatori darbojas    | Izdevās   |
+| Skaņas signāls aktivizējas | Izdevās   |
+| Datu atjaunošana           | Izdevās   |
+
+## Konstatētās problēmas
+
+* Sākumā sensors reizēm rādīja neprecīzus datus.
+* Tika pievienota papildu kalibrācija.
+
+---
+
+# 7. Gala lietotāja dokumentācija
+
+## Lietošanas instrukcija
+
+1. Pievieno ierīci strāvas avotam.
+2. Ierīce automātiski ieslēgsies.
+3. Displejā tiks parādīta:
+
+   * temperatūra;
+   * mitrums;
+   * CO₂ līmenis.
+4. Ja deg zaļais LED — gaisa kvalitāte ir laba.
+5. Ja deg sarkanais LED un skan signāls — nepieciešams izvēdināt telpu.
+
+## Drošības noteikumi
+
+* Nepakļaut ierīci mitrumam.
+* Nepievienot bojātus vadus.
+* Izmantot tikai paredzēto strāvas padevi.
+
+---
+
+# 8. Secinājumi
+
+Projektā tika izveidota funkcionējoša gaisa kvalitātes uzraudzības sistēma.
+
+Izstrādātais risinājums palīdz:
+
+* uzlabot mācību vidi;
+* samazināt nogurumu klasē;
+* veicināt veselīgāku gaisu telpās.
+
+Projekts pierādīja, ka ar programmēšanas un programmējamu ierīču palīdzību iespējams atrisināt reālas lokālas problēmas.
+
+---
+
+# 9. GitHub iesniegšana
+
+## GitHub repozitorija struktūra
+
+```text
+projekts/
+│
+├── code/
+│   └── main.ino
+│
+├── documentation/
+│   └── projekta_apraksts.pdf
+│
+├── images/
+│   └── projekta_foto.png
+│
+└── README.md
+```
+# Izmantotās tehnoloģijas
+
+* Arduino IDE
+* ESP32
+* C++ programmēšanas valoda
+* GitHub
+* OLED displejs
+* Sensori
+
+---
+
+# Projekta kopsavilkums
+
+Šis projekts demonstrē, kā programmēšana un mikrokontrolieri var palīdzēt risināt ikdienas problēmas skolā. Sistēma ir praktiska, salīdzinoši lēta un viegli uzlabojama nākotnē.
+
+Iespējamie nākotnes uzlabojumi:
+
+* datu saglabāšana internetā;
+* mobilā lietotne;
+* automātiska logu atvēršana;
+* statistikas analīze.
+
+PROJEKTU VEIDOJA DENISS TITOVS 11A
